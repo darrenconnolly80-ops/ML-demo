@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MetLife Ireland — Group Life, made simple</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#08264A; --ink:#10233B; --blue:#0090DA; --blue-deep:#0072B8;
+    --sky:#E9F5FC; --sky-2:#F5FAFE; --green:#8DBF3F; --green-ink:#4C7A18;
+    --line:#D8E6F0; --white:#FFFFFF; --radius:16px;
+    --shadow:0 8px 28px rgba(8,38,74,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--white);-webkit-font-smoothing:antialiased;padding-bottom:84px}
+  .wrap{max-width:640px;margin:0 auto;padding:0 20px}
+  @media(min-width:900px){.wrap{max-width:960px}}
+
+  /* Ticker / pulse bar */
+  .ticker{background:var(--navy);color:#C9E2F4;overflow:hidden;position:relative;height:44px;display:flex;align-items:center}
+  .ticker::before,.ticker::after{content:"";position:absolute;top:0;bottom:0;width:28px;z-index:2;pointer-events:none}
+  .ticker::before{left:0;background:linear-gradient(90deg,var(--navy),transparent)}
+  .ticker::after{right:0;background:linear-gradient(-90deg,var(--navy),transparent)}
+  .ticker-track{display:flex;gap:0;white-space:nowrap;animation:tick 90s linear infinite;will-change:transform}
+  .ticker:hover .ticker-track{animation-play-state:paused}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){
+    .ticker-track{animation:none;overflow-x:auto}
+  }
+  .ticker-item{display:inline-flex;align-items:center;gap:10px;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:500;letter-spacing:0;padding:0 30px;text-transform:none}
+  .ticker-item b{color:#fff;font-weight:700}
+  .ticker-item .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0}
+  .ticker-item.live .dot{background:var(--green);box-shadow:0 0 0 3px rgba(141,191,63,.25)}
+  .ticker-item.away .dot{background:#F0A868}
+
+  /* Benefit calculator */
+  .calc{background:var(--sky-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .calc-card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:24px 20px;box-shadow:var(--shadow)}
+  .calc-row{margin-bottom:20px}
+  .calc-row .lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .calc-row .lab span{font-size:.8rem;font-weight:600;color:#33506B}
+  .calc-row .lab b{font-family:'Bricolage Grotesque',sans-serif;font-size:1.15rem;color:var(--navy)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:var(--sky);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 3px 10px rgba(0,144,218,.4);border:3px solid #fff}
+  input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--blue);cursor:pointer;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,144,218,.4)}
+  .calc-out{background:var(--navy);border-radius:16px;padding:20px;color:#fff;display:flex;flex-direction:column;gap:4px}
+  .calc-out small{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.1em;color:#9FC6E4;text-transform:uppercase}
+  .calc-out b{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(1.7rem,7vw,2.4rem);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .calc-out p{font-size:.78rem;color:#BFD9EE;line-height:1.5;margin-top:6px}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.35rem;color:var(--navy);text-decoration:none;letter-spacing:-.02em}
+  .logo span{color:var(--blue)}
+  .logo small{display:block;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:.55rem;letter-spacing:.22em;color:var(--blue-deep);text-transform:uppercase;margin-top:1px}
+  .nav-actions{display:flex;gap:8px;align-items:center}
+  .btn-ghost{font-size:.85rem;font-weight:600;color:var(--navy);text-decoration:none;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--white)}
+  .menu-btn{width:42px;height:42px;border:1.5px solid var(--line);border-radius:999px;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+  .menu-btn span{display:block;width:16px;height:2px;background:var(--navy);border-radius:2px;transition:transform .2s,opacity .2s}
+  .menu-btn.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  .menu-btn.open span:nth-child(2){opacity:0}
+  .menu-btn.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+  .drawer{display:none;border-top:1px solid var(--line);background:var(--white);padding:8px 20px 20px}
+  .drawer.open{display:block}
+  .drawer a{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;text-decoration:none;color:var(--ink);font-weight:600;font-size:1rem;border-bottom:1px solid var(--sky)}
+  .drawer a small{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--blue);font-weight:500}
+  .drawer a.active{color:var(--blue-deep)}
+
+  /* Page routing */
+  .page{display:none}
+  .page.on{display:block;animation:pgin .35s ease}
+  @keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* Hero shared */
+  .hero{background:linear-gradient(175deg,var(--navy) 0%,#0B3564 70%,#0D4478 100%);color:var(--white);padding:44px 0 36px;overflow:hidden;position:relative}
+  .hero::after{content:"";position:absolute;right:-90px;top:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(0,144,218,.35),transparent 70%)}
+  .hero.sub{padding:38px 0 32px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#9FD6F5;margin-bottom:16px}
+  .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(141,191,63,.25)}
+  h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(2rem,8vw,3.2rem);line-height:1.06;letter-spacing:-.025em;margin-bottom:16px}
+  .hero.sub h1{font-size:clamp(1.7rem,7vw,2.6rem)}
+  h1 em{font-style:normal;color:#5BC2F0}
+  .hero p.lede{font-size:1.02rem;line-height:1.55;color:#C9E2F4;max-width:36ch;margin-bottom:24px;position:relative;z-index:1}
+  .hero p.lede:last-child{margin-bottom:0}
+  .hero-ctas{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer;border-radius:999px;padding:15px 24px;border:none;min-height:48px;transition:transform .15s,box-shadow .15s;font-family:'Inter',sans-serif}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--blue);color:var(--white);box-shadow:0 6px 20px rgba(0,144,218,.4)}
+  .btn-outline{background:transparent;color:var(--white);border:1.5px solid rgba(255,255,255,.35)}
+  .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.14);border-radius:14px;overflow:hidden;margin-top:32px;position:relative;z-index:1}
+  .trust div{background:rgba(8,38,74,.55);padding:14px 10px;text-align:center}
+  .trust b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:1.25rem;font-weight:800}
+  .trust small{font-size:.62rem;line-height:1.3;color:#9FC6E4;display:block;margin-top:3px;letter-spacing:.02em}
+
+  /* Quote starter */
+  .starter{margin-top:-1px;background:linear-gradient(180deg,#0D4478 0,#0D4478 90px,var(--white) 90px)}
+  .starter-card{background:var(--white);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);padding:24px 20px;position:relative}
+  .starter-tag{position:absolute;top:-13px;left:20px;background:var(--green);color:var(--navy);font-family:'IBM Plex Mono',monospace;font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
+  .starter h2{font-family:'Bricolage Grotesque',sans-serif;font-size:1.35rem;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+  .starter p{font-size:.88rem;color:#4A6076;margin-bottom:18px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .chip{flex:1;min-width:86px;border:1.5px solid var(--line);border-radius:12px;background:var(--sky-2);padding:12px 8px;text-align:center;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color .15s,background .15s}
+  .chip b{display:block;font-size:.95rem;color:var(--navy)}
+  .chip small{font-size:.68rem;color:#5D7B96}
+  .chip.on{border-color:var(--blue);background:var(--sky);box-shadow:0 0 0 3px rgba(0,144,218,.12)}
+  .turnaround{display:flex;align-items:center;gap:14px;background:var(--sky);border-radius:14px;padding:16px}
+  .turnaround .num{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:2rem;color:var(--blue-deep);line-height:1;white-space:nowrap}
+  .turnaround .num small{font-size:.85rem;font-weight:600}
+  .turnaround p{font-size:.8rem;line-height:1.45;color:#33506B;margin:0}
+  .starter .btn-primary{width:100%;margin-top:16px}
+  .micro{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:#7A93AA;text-align:center;margin-top:10px;letter-spacing:.04em}
+
+  /* Sections */
+  section{padding:44px 0}
+  .kicker{font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--blue-deep);display:block;margin-bottom:10px}
+  h2.sec{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(1.5rem,5.5vw,2.1rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:10px}
+  .sec-sub{font-size:.95rem;line-height:1.6;color:#4A6076;margin-bottom:26px;max-width:52ch}
+
+  /* Cards */
+  .cards{display:grid;gap:14px}
+  @media(min-width:900px){.cards{grid-template-columns:repeat(3,1fr)}}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;background:var(--white);display:flex;flex-direction:column;gap:10px}
+  .card.feature{background:var(--navy);color:var(--white);border-color:var(--navy)}
+  .card .ic{width:44px;height:44px;border-radius:12px;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+  .card.feature .ic{background:rgba(255,255,255,.12)}
+  .card h3{font-family:'Bricolage Grotesque',sans-serif;font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+  .card p{font-size:.87rem;line-height:1.55;color:#4A6076}
+  .card.feature p{color:#BFD9EE}
+  .card .pill{align-self:flex-start;font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;background:var(--sky);color:var(--blue-deep);padding:4px 10px;border-radius:999px;font-weight:600}
+  .card.feature .pill{background:rgba(141,191,63,.2);color:var(--green)}
+  .card a.more{font-size:.85rem;font-weight:700;color:var(--blue-deep);text-decoration:none;margin-top:auto}
+  .card.feature a.more{color:#5BC2F0}
+
+  /* Accordion steps */
+  .switch{background:var(--sky-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .steps{display:flex;flex-direction:column}
+  .step{border:1px solid var(--line);border-radius:14px;background:var(--white);margin-bottom:10px;overflow:hidden}
+  .step-head{width:100%;display:flex;align-items:center;gap:14px;padding:16px;background:none;border:none;cursor:pointer;text-align:left;font-family:'Inter',sans-serif}
+  .step-num{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.78rem;color:var(--blue-deep);width:34px;height:34px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step-head b{font-size:.95rem;color:var(--ink);flex:1}
+  .step-head .car{transition:transform .2s;color:#7A93AA;flex-shrink:0}
+  .step.open .car{transform:rotate(180deg)}
+  .step-body{display:none;padding:0 16px 16px 64px;font-size:.86rem;line-height:1.6;color:#4A6076}
+  .step.open .step-body{display:block}
+  .step-body .tag{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--green-ink);background:#EFF7E3;padding:3px 8px;border-radius:6px;font-weight:600}
+
+  /* Docs */
+  .docs{display:grid;gap:10px}
+  @media(min-width:900px){.docs{grid-template-columns:1fr 1fr}}
+  .doc{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--ink);background:var(--white)}
+  .doc:active{background:var(--sky-2)}
+  .doc .dic{width:40px;height:40px;border-radius:10px;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0}
+  .doc b{display:block;font-size:.9rem}
+  .doc small{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:#7A93AA;letter-spacing:.04em}
+  .doc .arr{margin-left:auto;color:var(--blue);font-weight:700}
+
+  /* Form */
+  .form-sec{background:var(--navy);color:var(--white)}
+  .form-sec .kicker{color:#5BC2F0}
+  .form-sec .sec-sub{color:#BFD9EE}
+  .form-card{background:var(--white);border-radius:20px;padding:24px 20px;color:var(--ink);box-shadow:var(--shadow)}
+  .progress{display:flex;gap:6px;margin-bottom:20px}
+  .progress i{height:4px;flex:1;border-radius:99px;background:var(--sky);transition:background .2s}
+  .progress i.on{background:var(--blue)}
+  .fstep{display:none}
+  .fstep.on{display:block}
+  .fstep h3{font-family:'Bricolage Grotesque',sans-serif;font-size:1.15rem;font-weight:700;margin-bottom:14px}
+  label{display:block;font-size:.78rem;font-weight:600;color:#33506B;margin:14px 0 6px}
+  input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:12px;font-size:1rem;font-family:'Inter',sans-serif;background:var(--sky-2);color:var(--ink);min-height:48px}
+  input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,.chip:focus-visible,.step-head:focus-visible{outline:3px solid rgba(0,144,218,.45);outline-offset:1px;border-color:var(--blue)}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:100px;padding:13px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--sky-2);font-weight:600;font-size:.85rem;color:var(--ink);cursor:pointer;min-height:48px;font-family:'Inter',sans-serif}
+  .seg button.on{border-color:var(--blue);background:var(--sky);color:var(--blue-deep)}
+  .fnav{display:flex;gap:10px;margin-top:22px}
+  .fnav .btn{flex:1}
+  .btn-back{background:var(--sky);color:var(--navy)}
+  .done{text-align:center;padding:16px 0}
+  .done .big{font-size:2.4rem;margin-bottom:10px}
+  .done h3{font-family:'Bricolage Grotesque',sans-serif;font-size:1.3rem;margin-bottom:8px}
+  .done p{font-size:.9rem;color:#4A6076;line-height:1.6}
+  .done .tag{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--green-ink);background:#EFF7E3;padding:5px 12px;border-radius:8px;font-weight:600;display:inline-block;margin-top:12px}
+
+  /* ---- Contact page ---- */
+  .route-cards{display:grid;gap:12px}
+  @media(min-width:900px){.route-cards{grid-template-columns:1fr 1fr}}
+  .route{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--white)}
+  .route .rc-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .route .ic{width:42px;height:42px;border-radius:12px;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0}
+  .route h3{font-family:'Bricolage Grotesque',sans-serif;font-size:1.05rem;font-weight:700}
+  .route p{font-size:.84rem;line-height:1.55;color:#4A6076;margin-bottom:12px}
+  .route a.mail{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;color:var(--blue-deep);text-decoration:none;background:var(--sky);padding:10px 14px;border-radius:10px;word-break:break-all}
+  .route .sla{display:block;font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--green-ink);letter-spacing:.06em;margin-top:10px;text-transform:uppercase}
+  .people{display:grid;gap:12px}
+  @media(min-width:900px){.people{grid-template-columns:1fr 1fr}}
+  .person{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--white);display:flex;gap:14px}
+  .person.lead{background:var(--navy);border-color:var(--navy);color:var(--white)}
+  .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#5BC2F0);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.05rem;flex-shrink:0}
+  .person.lead .avatar{background:linear-gradient(135deg,var(--green),#B8DC72);color:var(--navy)}
+  .person b{display:block;font-size:.98rem;font-family:'Bricolage Grotesque',sans-serif;font-weight:700}
+  .person .role{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-deep);display:block;margin:3px 0 6px}
+  .person.lead .role{color:#8DBF3F}
+  .person p{font-size:.8rem;line-height:1.5;color:#4A6076;margin-bottom:10px}
+  .person.lead p{color:#BFD9EE}
+  .plinks{display:flex;flex-wrap:wrap;gap:8px}
+  .plinks a{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:700;color:var(--blue-deep);text-decoration:none;background:var(--sky);padding:8px 12px;border-radius:8px}
+  .person.lead .plinks a{background:rgba(255,255,255,.12);color:#9FD6F5}
+  .office{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--sky-2);display:flex;gap:14px;margin-top:14px}
+  .office .ic{width:42px;height:42px;border-radius:12px;background:var(--white);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+  .office b{font-size:.95rem;display:block;margin-bottom:4px}
+  .office p{font-size:.84rem;line-height:1.6;color:#4A6076}
+
+  /* ---- Claims page ---- */
+  .promise{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+  .promise div{border:1px solid var(--line);border-radius:14px;padding:16px 14px;background:var(--white)}
+  .promise b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:1.15rem;color:var(--blue-deep)}
+  .promise small{font-size:.72rem;line-height:1.4;color:#4A6076;display:block;margin-top:4px}
+  .checklist{border:1px solid var(--line);border-radius:var(--radius);background:var(--sky-2);padding:20px;margin-top:8px}
+  .checklist h3{font-family:'Bricolage Grotesque',sans-serif;font-size:1.05rem;margin-bottom:12px}
+  .checklist li{list-style:none;display:flex;gap:10px;font-size:.86rem;line-height:1.5;color:#33506B;padding:7px 0}
+  .checklist li::before{content:"✓";color:var(--green-ink);font-weight:700;flex-shrink:0}
+  .callout{border-left:4px solid var(--blue);background:var(--sky);border-radius:0 14px 14px 0;padding:16px 18px;margin-top:22px}
+  .callout p{font-size:.86rem;line-height:1.6;color:#33506B}
+  .callout b{color:var(--navy)}
+
+  /* ---- Careers page ---- */
+  .gptw{display:inline-flex;align-items:center;gap:10px;background:rgba(141,191,63,.15);border:1px solid rgba(141,191,63,.4);border-radius:12px;padding:10px 14px;margin-top:18px;position:relative;z-index:1}
+  .gptw b{font-size:.8rem;color:#D8EDB4}
+  .gptw span{font-size:1.2rem}
+  .values{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .values div{border:1px solid var(--line);border-radius:14px;padding:18px 16px;background:var(--white)}
+  .values .vi{font-size:1.3rem;display:block;margin-bottom:8px}
+  .values b{font-size:.9rem;display:block;margin-bottom:4px;font-family:'Bricolage Grotesque',sans-serif}
+  .values p{font-size:.78rem;line-height:1.5;color:#4A6076}
+  .job{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--white);display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);margin-bottom:10px}
+  .job:active{background:var(--sky-2)}
+  .job b{display:block;font-size:.95rem}
+  .job small{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:#7A93AA;letter-spacing:.04em;display:block;margin-top:3px}
+  .job .arr{margin-left:auto;color:var(--blue);font-weight:700;flex-shrink:0}
+  .benefit-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .benefit-strip span{font-size:.74rem;font-weight:600;color:var(--blue-deep);background:var(--sky);padding:8px 13px;border-radius:999px}
+
+  /* ---- Commitment page ---- */
+  .commit-hero{background:linear-gradient(160deg,#051A34,#08264A 55%,#0B3564)}
+  .anchor-fact{background:var(--white);border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow);padding:26px 22px;position:relative}
+  .anchor-fact .starter-tag{background:var(--blue);color:#fff}
+  .anchor-fact h2{font-family:'Bricolage Grotesque',sans-serif;font-size:1.35rem;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin-bottom:10px}
+  .anchor-fact p{font-size:.9rem;line-height:1.65;color:#4A6076}
+  .tl{position:relative;padding-left:26px;margin-top:8px}
+  .tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .tl-item{position:relative;padding-bottom:24px}
+  .tl-item::before{content:"";position:absolute;left:-24px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--blue);border:3px solid var(--sky)}
+  .tl-item.future::before{background:var(--green)}
+  .tl-item .yr{font-family:'IBM Plex Mono',monospace;font-size:.68rem;font-weight:600;color:var(--blue-deep);letter-spacing:.08em}
+  .tl-item b{display:block;font-size:.95rem;margin:3px 0 4px;font-family:'Bricolage Grotesque',sans-serif}
+  .tl-item p{font-size:.83rem;line-height:1.55;color:#4A6076}
+  .signed{border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:var(--sky-2);margin-top:26px}
+  .signed p{font-size:.92rem;line-height:1.7;color:#33506B;font-style:italic}
+  .signed .who{display:flex;align-items:center;gap:12px;margin-top:14px;font-style:normal}
+  .signed .who b{display:block;font-size:.88rem}
+  .signed .who small{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:#7A93AA;letter-spacing:.06em}
+
+  /* Footer */
+  footer{background:#051A34;color:#8FAEC9;padding:36px 0 40px;font-size:.72rem;line-height:1.65}
+  footer .logo{color:var(--white);margin-bottom:16px;display:inline-block}
+  footer .flinks{display:flex;flex-wrap:wrap;gap:12px 18px;margin:18px 0}
+  footer .flinks a{color:#B9D2E8;text-decoration:none;font-size:.75rem;font-weight:600;cursor:pointer}
+  footer .reg{border-top:1px solid rgba(255,255,255,.12);padding-top:16px;margin-top:6px}
+
+  /* Sticky CTA */
+  .sticky-cta{position:fixed;bottom:0;left:0;right:0;z-index:60;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;transition:transform .25s}
+  .sticky-cta .who{flex:1;min-width:0}
+  .sticky-cta .who b{display:block;font-size:.82rem;color:var(--navy)}
+  .sticky-cta .who small{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--green-ink);letter-spacing:.04em}
+  .sticky-cta .btn{padding:13px 22px;font-size:.88rem}
+
+  .rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+  .rv.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<div class="ticker" aria-label="MetLife Ireland updates">
+  <div class="ticker-track" id="tickerTrack"><!-- populated by JS, duplicated for seamless loop --></div>
+</div>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#home">Met<span>Life</span><small>Ireland</small></a>
+    <div class="nav-actions">
+      <a class="btn-ghost" href="#home">Log in</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <nav class="drawer" id="drawer">
+    <a href="#home" data-nav="home">Group Life &amp; 360 <small>HOME</small></a>
+    <a href="#claims" data-nav="claims">Making a claim <small>SUPPORT</small></a>
+    <a href="#contact" data-nav="contact">Contact us <small>REAL PEOPLE</small></a>
+    <a href="#commitment" data-nav="commitment">Our commitment to Ireland <small>LONG TERM</small></a>
+    <a href="#careers" data-nav="careers">Join our team <small>HIRING</small></a>
+    <a href="#home" onclick="setTimeout(()=>document.getElementById('quote').scrollIntoView(),80)">Request a quote <small>2 MIN</small></a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- ============ PAGE: HOME ============ -->
+<div class="page on" id="pg-home">
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Now writing Group Life in Ireland</span>
+      <h1>Group Life cover, <em>without the friction.</em></h1>
+      <p class="lede">Global strength. Local team. And a quote process built to respect your time — because ease of doing business shouldn't be a tagline.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#home" onclick="setTimeout(()=>document.getElementById('quote').scrollIntoView({behavior:'smooth'}),50)">Request a quote</a>
+        <a class="btn btn-outline" href="#home" onclick="setTimeout(()=>document.getElementById('switch').scrollIntoView({behavior:'smooth'}),50)">Switching? Start here</a>
+      </div>
+      <div class="trust">
+        <div><b>150+</b><small>years of experience</small></div>
+        <div><b>40+</b><small>markets worldwide</small></div>
+        <div><b>94/100</b><small>top Fortune 500® firms insured</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="starter">
+    <div class="wrap">
+      <div class="starter-card rv">
+        <span class="starter-tag">See how fast</span>
+        <h2>How quickly can we quote your scheme?</h2>
+        <p>Pick your scheme size for an indicative turnaround.</p>
+        <div class="chips" role="radiogroup" aria-label="Scheme size">
+          <button class="chip on" data-days="1" data-note="Small schemes with standard eligibility are quoted from a single member data file — often same working day."><b>2–50</b><small>employees</small></button>
+          <button class="chip" data-days="2" data-note="Mid-size schemes typically turn around in two working days once member data and eligibility terms are received."><b>51–250</b><small>employees</small></button>
+          <button class="chip" data-days="4" data-note="Large or multi-category schemes get a dedicated underwriter and a tailored quote, usually inside four working days."><b>250+</b><small>employees</small></button>
+        </div>
+        <div class="turnaround">
+          <div class="num" id="taNum">~1 <small>working day</small></div>
+          <p id="taNote">Small schemes with standard eligibility are quoted from a single member data file — often same working day.</p>
+        </div>
+        <a class="btn btn-primary" href="#home" onclick="setTimeout(()=>document.getElementById('quote').scrollIntoView({behavior:'smooth'}),50)">Start my quote</a>
+        <p class="micro">INDICATIVE ONLY · FINAL TIMING CONFIRMED ON RECEIPT OF MEMBER DATA</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="products">
+    <div class="wrap">
+      <span class="kicker">What's included</span>
+      <h2 class="sec">One policy. Three layers of support.</h2>
+      <p class="sec-sub">Every MetLife Group Life policy includes 360 services at no extra cost to employers or employees.</p>
+      <div class="cards">
+        <div class="card feature rv">
+          <span class="pill">Core cover</span>
+          <div class="ic">🛡️</div>
+          <h3>Group Life</h3>
+          <p>Employer-paid life cover that gives families vital financial support when it matters most. Minimal medical underwriting means fast, hassle-free enrolment.</p>
+          <a class="more" href="#home" onclick="setTimeout(()=>document.getElementById('quote').scrollIntoView({behavior:'smooth'}),50)">Get a quote →</a>
+        </div>
+        <div class="card rv">
+          <span class="pill">Included free</span>
+          <div class="ic">🩺</div>
+          <h3>360Health</h3>
+          <p>Secure, personalised health and wellbeing support for every covered employee — GP access, mental health support and more. Powered by HealthHero.</p>
+          <a class="more" href="#claims">See member support →</a>
+        </div>
+        <div class="card rv">
+          <span class="pill">Included free</span>
+          <div class="ic">🕊️</div>
+          <h3>360Future</h3>
+          <p>Legacy planning and funeral concierge support, giving employees and their loved ones practical help and peace of mind. Powered by Everest.</p>
+          <a class="more" href="#claims">How claims work →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="calc" id="accelerate">
+    <div class="wrap">
+      <div class="calc-card rv" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px">
+          <span class="kicker">Accelerate — Quote &amp; Buy</span>
+          <h2 class="sec" style="font-size:1.35rem;margin-bottom:8px">Quote it. Buy it. Done.</h2>
+          <p style="font-size:.88rem;line-height:1.6;color:#4A6076">For eligible schemes, Accelerate lets brokers generate a quote and place cover online in one sitting — no back-and-forth, no waiting on emails. Ease of doing business, in portal form.</p>
+        </div>
+        <a class="btn btn-primary" style="width:100%" href="#home">Launch Accelerate →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="switch" id="switch">
+    <div class="wrap">
+      <span class="kicker">Already covered elsewhere?</span>
+      <h2 class="sec">Switching takes five steps. We do the heavy lifting.</h2>
+      <p class="sec-sub">Moving your Group Life scheme shouldn't disrupt cover or drown you in admin. Here's exactly what happens.</p>
+      <div class="steps">
+        <div class="step open rv">
+          <button class="step-head" aria-expanded="true"><span class="step-num">01</span><b>Share your current scheme details</b><svg class="car" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="step-body">Send us your renewal terms and member data — one file, one email. <span class="tag">YOU DO ~15 MIN</span></div>
+        </div>
+        <div class="step rv">
+          <button class="step-head" aria-expanded="false"><span class="step-num">02</span><b>We match or improve your terms</b><svg class="car" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="step-body">Our Irish underwriting team reviews your existing cover, including free cover limits and category structures. <span class="tag">WE DO</span></div>
+        </div>
+        <div class="step rv">
+          <button class="step-head" aria-expanded="false"><span class="step-num">03</span><b>Continuity of cover is confirmed</b><svg class="car" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="step-body">No gaps, no re-underwriting for members already covered on standard terms. Long-term absentees handled case by case. <span class="tag">WE DO</span></div>
+        </div>
+        <div class="step rv">
+          <button class="step-head" aria-expanded="false"><span class="step-num">04</span><b>Choose your trustee route</b><svg class="car" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="step-body">Act as trustee yourself, appoint an independent trustee, or join the MetLife Ireland Master Trust — the simplest route for most employers. <span class="tag">YOUR CALL</span></div>
+        </div>
+        <div class="step rv">
+          <button class="step-head" aria-expanded="false"><span class="step-num">05</span><b>Cover goes live — 360 included</b><svg class="car" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="step-body">Employees get access to 360Health and 360Future from day one, at no extra cost. <span class="tag">DAY ONE</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="brokers">
+    <div class="wrap">
+      <span class="kicker">For brokers</span>
+      <h2 class="sec">Everything you need, one tap away.</h2>
+      <p class="sec-sub">No log-in required. The documents your clients ask about, right here.</p>
+      <div class="docs">
+        <a class="doc rv" href="#home"><span class="dic">📄</span><span><b>Switching guide</b><small>PDF · 8 PAGES</small></span><span class="arr">↓</span></a>
+        <a class="doc rv" href="#home"><span class="dic">🏛️</span><span><b>Master Trust broker guide</b><small>PDF · 12 PAGES</small></span><span class="arr">↓</span></a>
+        <a class="doc rv" href="#home"><span class="dic">📘</span><span><b>Group Life technical guide</b><small>PDF · 24 PAGES</small></span><span class="arr">↓</span></a>
+        <a class="doc rv" href="#home"><span class="dic">💚</span><span><b>360 benefits brochure</b><small>PDF · 6 PAGES</small></span><span class="arr">↓</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-sec" id="quote">
+    <div class="wrap">
+      <span class="kicker">Request a quote</span>
+      <h2 class="sec" style="color:#fff">Three quick steps. We'll take it from there.</h2>
+      <p class="sec-sub">A member of our Dublin-based Employee Benefits team will come back to you — usually within one working day.</p>
+      <div class="form-card">
+        <div class="progress"><i class="on"></i><i></i><i></i></div>
+        <div class="fstep on" data-step="1">
+          <h3>Who's the cover for?</h3>
+          <label>I am a…</label>
+          <div class="seg"><button type="button" class="on">Broker</button><button type="button">Employer</button></div>
+          <label for="company">Company / client name</label>
+          <input type="text" id="company" placeholder="e.g. Acme Ireland Ltd" autocomplete="organization">
+          <label>Approximate scheme size</label>
+          <div class="seg"><button type="button" class="on">2–50</button><button type="button">51–250</button><button type="button">250+</button></div>
+          <div class="fnav"><button class="btn btn-primary" onclick="goStep(2)">Continue</button></div>
+        </div>
+        <div class="fstep" data-step="2">
+          <h3>What are you looking for?</h3>
+          <label>Cover type</label>
+          <div class="seg"><button type="button" class="on">New scheme</button><button type="button">Switching provider</button></div>
+          <label for="renewal">Renewal / target start date (optional)</label>
+          <input type="text" id="renewal" placeholder="e.g. 1 January 2027">
+          <div class="fnav"><button class="btn btn-back" onclick="goStep(1)">Back</button><button class="btn btn-primary" onclick="goStep(3)">Continue</button></div>
+        </div>
+        <div class="fstep" data-step="3">
+          <h3>Where do we send the quote?</h3>
+          <label for="name">Your name</label>
+          <input type="text" id="name" placeholder="Full name" autocomplete="name">
+          <label for="email">Work email</label>
+          <input type="email" id="email" placeholder="name@company.ie" autocomplete="email">
+          <label for="phone">Phone (optional)</label>
+          <input type="tel" id="phone" placeholder="+353…" autocomplete="tel">
+          <div class="fnav"><button class="btn btn-back" onclick="goStep(2)">Back</button><button class="btn btn-primary" onclick="submitForm()">Request quote</button></div>
+        </div>
+        <div class="fstep" data-step="4">
+          <div class="done">
+            <div class="big">✅</div>
+            <h3>Request received</h3>
+            <p>Thanks — one of our Employee Benefits team will be in touch to confirm what member data we need. Nothing else for you to do right now.</p>
+            <span class="tag">TYPICAL RESPONSE · 1 WORKING DAY</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PAGE: CONTACT ============ -->
+<div class="page" id="pg-contact">
+  <div class="hero sub">
+    <div class="wrap">
+      <span class="eyebrow">Contact us</span>
+      <h1>Talk to a person, <em>not a queue.</em></h1>
+      <p class="lede">Our whole Irish team fits on one page — and that's the point. Direct dials, named specialists, no phone trees.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">Start here</span>
+      <h2 class="sec">What do you need?</h2>
+      <p class="sec-sub">Pick the route that matches your query and it lands with the right specialist first time.</p>
+      <div class="route-cards">
+        <div class="route rv">
+          <div class="rc-top"><span class="ic">📝</span><h3>New quote or scheme query</h3></div>
+          <p>New business, switching, renewals and general scheme questions for brokers and employers.</p>
+          <a class="mail" href="mailto:ebireland@metlife.com">✉ ebireland@metlife.com</a>
+          <span class="sla">Typical reply · 1 working day</span>
+        </div>
+        <div class="route rv">
+          <div class="rc-top"><span class="ic">🤝</span><h3>Make or follow up a claim</h3></div>
+          <p>Notify us of a death claim or check on one in progress. A named assessor handles it end to end.</p>
+          <a class="mail" href="mailto:ebclaimsireland@metlife.com">✉ ebclaimsireland@metlife.com</a>
+          <span class="sla">Acknowledged · 1 working day</span>
+        </div>
+        <div class="route rv">
+          <div class="rc-top"><span class="ic">🩺</span><h3>Medical underwriting</h3></div>
+          <p>Questions on member underwriting, forward underwriting decisions or free cover limits.</p>
+          <a class="mail" href="mailto:medical.underwritingireland@metlife.com">✉ medical.underwritingireland@metlife.com</a>
+          <span class="sla">Handled by our underwriting team</span>
+        </div>
+        <div class="route rv">
+          <div class="rc-top"><span class="ic">💬</span><h3>Complaint or concern</h3></div>
+          <p>If something's gone wrong, we want to hear it. Our complaints process is published in full, with clear timelines.</p>
+          <a class="mail" href="mailto:ebireland@metlife.com">✉ Make a complaint</a>
+          <span class="sla">Acknowledged within 5 working days</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="switch">
+    <div class="wrap">
+      <span class="kicker">Key contacts</span>
+      <h2 class="sec">The people behind the policies.</h2>
+      <p class="sec-sub">You'll deal with the same small Dublin-based team from first quote to final claim — not a rotating cast.</p>
+      <div class="people">
+        <div class="person lead rv">
+          <div class="avatar">WG</div>
+          <div>
+            <b>Wayne Gibbons</b>
+            <span class="role">Ireland Country Lead</span>
+            <p>"Our goal is to deliver the highest standards of service to Irish employers and employees — combining strong local knowledge with international expertise, while raising the bar on what workplace benefits can offer in Ireland."</p>
+          </div>
+        </div>
+        <div class="person rv">
+          <div class="avatar">CE</div>
+          <div>
+            <b>Chris Ennis</b>
+            <span class="role">Head of Employee Benefits</span>
+            <p>Your first port of call for new schemes, broker partnerships and anything commercial.</p>
+            <div class="plinks"><a href="tel:+353868354704">📞 086 835 4704</a><a href="mailto:chris.ennis@metlife.com">✉ Email Chris</a></div>
+          </div>
+        </div>
+        <div class="person rv">
+          <div class="avatar">ER</div>
+          <div>
+            <b>Emma Roberts</b>
+            <span class="role">Senior Propositions Manager</span>
+            <p>Product, proposition and 360 services — how the cover works and what's included for members.</p>
+            <div class="plinks"><a href="tel:+353868354697">📞 086 835 4697</a><a href="mailto:emma.roberts@metlife.com">✉ Email Emma</a></div>
+          </div>
+        </div>
+        <div class="person rv">
+          <div class="avatar">SA</div>
+          <div>
+            <b>Suzie Aungier</b>
+            <span class="role">Group Risk Specialist</span>
+            <p>Technical scheme queries, quotes in progress and day-to-day broker support.</p>
+            <div class="plinks"><a href="mailto:suzie.aungier@metlife.com">✉ Email Suzie</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="office rv">
+        <span class="ic">📍</span>
+        <div>
+          <b>MetLife Europe DAC — Dublin headquarters</b>
+          <p>20 on Hatch, Lower Hatch Street, Dublin 2, D02 VY46<br>Office hours: Monday–Friday, 9:00–17:30<br>Regulated by the Central Bank of Ireland</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">Extra support</span>
+      <h2 class="sec">If you need us to adapt, we will.</h2>
+      <p class="sec-sub">If you or a member you support is in a vulnerable circumstance — bereavement, illness, financial difficulty — tell us once and we'll adjust how we communicate. You'll never have to re-explain.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#claims">Making a claim →</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PAGE: CLAIMS ============ -->
+<div class="page" id="pg-claims">
+  <div class="hero sub">
+    <div class="wrap">
+      <span class="eyebrow">Claims</span>
+      <h1>When it matters most, <em>we move fast and gently.</em></h1>
+      <p class="lede">A claim usually means a family has lost someone. Our job is to remove every ounce of friction we can — so support arrives when it's needed, not after.</p>
+      <div class="trust">
+        <div><b>1 day</b><small>to acknowledge every claim</small></div>
+        <div><b>1 person</b><small>named assessor, end to end</small></div>
+        <div><b>0</b><small>forms the family must chase alone</small></div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">How to claim</span>
+      <h2 class="sec">Four steps. We carry most of them.</h2>
+      <p class="sec-sub">Claims are usually notified by the employer or trustee — the family should never have to navigate this alone.</p>
+      <div class="steps">
+        <div class="step open rv">
+          <button class="step-head" aria-expanded="true"><span class="step-num">01</span><b>Tell us as soon as you can</b><svg class="car" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="step-body">Email <a href="mailto:ebclaimsireland@metlife.com" style="color:var(--blue-deep);font-weight:700">ebclaimsireland@metlife.com</a> with the member's name and date of death. That's all we need to open the claim. <span class="tag">SAME DAY</span></div>
+        </div>
+        <div class="step rv">
+          <button class="step-head" aria-expanded="false"><span class="step-num">02</span><b>A named assessor takes over</b><svg class="car" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="step-body">Within one working day, you'll know exactly who is handling the claim, their direct contact details, and precisely which documents are needed — no more, no less. <span class="tag">1 WORKING DAY</span></div>
+        </div>
+        <div class="step rv">
+          <button class="step-head" aria-expanded="false"><span class="step-num">03</span><b>We gather, you confirm</b><svg class="car" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="step-body">Your assessor works directly with the employer and trustee to collect what's required, and chases anything outstanding themselves. You get a plain-English status update at every stage — never silence. <span class="tag">WE DO</span></div>
+        </div>
+        <div class="step rv">
+          <button class="step-head" aria-expanded="false"><span class="step-num">04</span><b>Benefit is paid to the trustee</b><svg class="car" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="step-body">Once assessed, the benefit is paid promptly to the scheme trustee for distribution to beneficiaries. 360Future funeral concierge support is available to the family throughout — at no cost. <span class="tag">PRIORITY PAYMENT</span></div>
+        </div>
+      </div>
+
+      <div class="checklist rv">
+        <h3>What we'll typically ask for</h3>
+        <ul>
+          <li>Completed claim form (we send it — two pages, not twenty)</li>
+          <li>Death certificate or coroner's interim certificate</li>
+          <li>Confirmation of the member's salary and category</li>
+          <li>Trustee details for payment</li>
+        </ul>
+      </div>
+
+      <div class="callout rv">
+        <p><b>For families:</b> alongside the financial benefit, MetLife 360Future provides funeral planning and concierge support, and 360Health offers bereavement counselling — both included with every policy, both available immediately. Ask your employer or contact us directly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-sec">
+    <div class="wrap">
+      <span class="kicker">Need to notify us?</span>
+      <h2 class="sec" style="color:#fff">Start a claim now.</h2>
+      <p class="sec-sub">One email opens the claim. Your assessor responds within one working day.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="mailto:ebclaimsireland@metlife.com">✉ Email the claims team</a>
+        <a class="btn btn-outline" href="#contact">See all contacts</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PAGE: COMMITMENT ============ -->
+<div class="page" id="pg-commitment">
+  <div class="hero sub commit-hero">
+    <div class="wrap">
+      <span class="eyebrow">Our commitment to Ireland</span>
+      <h1>New to this market. <em>At home in this country.</em></h1>
+      <p class="lede">A fair question deserves a straight answer: is MetLife in Ireland for the long haul? Here's why the answer is yes — in writing.</p>
+    </div>
+  </div>
+
+  <div class="starter">
+    <div class="wrap">
+      <div class="anchor-fact rv">
+        <span class="starter-tag">The anchor fact</span>
+        <h2>Dublin isn't a MetLife outpost. It's the headquarters of MetLife's entire European business.</h2>
+        <p>MetLife Europe DAC — the company behind every policy we write across Europe — is incorporated in Ireland, registered in Dublin, and regulated by the Central Bank of Ireland. When you buy from MetLife Ireland, you're buying from a company whose European home has been on Lower Hatch Street for over a decade. Leaving Ireland would mean leaving Europe. We're not going anywhere.</p>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">The track record</span>
+      <h2 class="sec">Promises measured in decades, not quarters.</h2>
+      <div class="tl">
+        <div class="tl-item rv">
+          <span class="yr">1868</span>
+          <b>MetLife is founded</b>
+          <p>158 years of paying claims through wars, recessions, pandemics and everything in between. We've never missed a valid claim obligation.</p>
+        </div>
+        <div class="tl-item rv">
+          <span class="yr">2011</span>
+          <b>MetLife Europe headquartered in Dublin</b>
+          <p>Ireland becomes the legal and regulatory home of MetLife's European operations — company number 415123, regulated by the Central Bank of Ireland.</p>
+        </div>
+        <div class="tl-item rv">
+          <span class="yr">2025</span>
+          <b>Group Life launches for the Irish market</b>
+          <p>A dedicated Irish team, Irish underwriting, and a product built for Irish employers — backed by the balance sheet of one of the world's largest insurers.</p>
+        </div>
+        <div class="tl-item rv">
+          <span class="yr">2026</span>
+          <b>Named a Great Place to Work in Ireland</b>
+          <p>We're hiring and investing locally — because you don't build an award-winning Irish workplace for a short-term play.</p>
+        </div>
+        <div class="tl-item future rv">
+          <span class="yr">NEXT</span>
+          <b>Growing with the Irish market</b>
+          <p>Expanding our Group Risk proposition, our Dublin team, and what workplace benefits can mean for Irish employees.</p>
+        </div>
+      </div>
+
+      <div class="signed rv">
+        <p>"Insurance is a promise that only matters if the company behind it is still standing when it's called on. MetLife has kept that promise for over 150 years, and Ireland is where our European business lives. We're here to raise the standard of Group Risk in this market — and we're here to stay."</p>
+        <div class="who">
+          <div class="avatar">WG</div>
+          <div><b>Wayne Gibbons</b><small>IRELAND COUNTRY LEAD</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="switch">
+    <div class="wrap">
+      <span class="kicker">What this means for you</span>
+      <h2 class="sec">Commitment you can hold us to.</h2>
+      <div class="cards">
+        <div class="card rv">
+          <div class="ic">🏛️</div>
+          <h3>Regulated here</h3>
+          <p>Authorised and regulated by the Central Bank of Ireland — the same regulator, consumer protections and Financial Services and Pensions Ombudsman access as any Irish insurer.</p>
+        </div>
+        <div class="card rv">
+          <div class="ic">💪</div>
+          <h3>Global balance sheet</h3>
+          <p>Your scheme is backed by one of the world's largest insurance groups, serving around 90 million customers across more than 40 markets.</p>
+        </div>
+        <div class="card rv">
+          <div class="ic">🇮🇪</div>
+          <h3>Local investment</h3>
+          <p>Irish team, Irish underwriting, Irish claims handling. We hire here, we're headquartered here, and our decisions about this market are made here.</p>
+        </div>
+      </div>
+      <div style="margin-top:26px" class="hero-ctas">
+        <a class="btn btn-primary" href="#home" onclick="setTimeout(()=>document.getElementById('quote').scrollIntoView({behavior:'smooth'}),80)">Work with us</a>
+        <a class="btn" style="background:var(--sky);color:var(--navy)" href="#careers">Join our team</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PAGE: CAREERS ============ -->
+<div class="page" id="pg-careers">
+  <div class="hero sub">
+    <div class="wrap">
+      <span class="eyebrow">Careers · Dublin</span>
+      <h1>Help us build something <em>from the ground up.</em></h1>
+      <p class="lede">Startup energy, 158-year-old backing. Join the small Dublin team taking a fresh run at Group Risk in Ireland.</p>
+      <div class="gptw"><span>🏆</span><b>Great Place to Work — Ireland 2026<br><span style="font-weight:400;font-size:.72rem;color:#9FC6E4">Based on what our people said, not what we did.</span></b></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">Why here</span>
+      <h2 class="sec">Rare combination: blank page, safety net.</h2>
+      <p class="sec-sub">You'll shape how an established global insurer shows up in a new market — with the resources to actually do it properly.</p>
+      <div class="values">
+        <div class="rv"><span class="vi">🚀</span><b>Build, don't maintain</b><p>Small team, new market. Your work is visible from day one and there's no legacy way of doing things.</p></div>
+        <div class="rv"><span class="vi">🌍</span><b>Global mobility</b><p>40+ markets means genuine international career paths — MetLife Europe's HQ is right here in Dublin.</p></div>
+        <div class="rv"><span class="vi">🧠</span><b>Learn from the best</b><p>Direct access to global Group Risk expertise, underwriting talent and product teams.</p></div>
+        <div class="rv"><span class="vi">💚</span><b>We use what we sell</b><p>Full employee benefits including — naturally — Group Life with 360Health and 360Future.</p></div>
+      </div>
+      <div class="benefit-strip rv">
+        <span>Hybrid working</span><span>Health cover</span><span>Pension matching</span><span>Group Life ×4 salary</span><span>Learning budget</span><span>Dublin 2 office</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="switch">
+    <div class="wrap">
+      <span class="kicker">Open roles</span>
+      <h2 class="sec">Current openings in Dublin.</h2>
+      <p class="sec-sub">Don't see your role? We're growing — send us your CV anyway.</p>
+      <a class="job rv" href="#careers"><span><b>Group Risk Underwriter</b><small>DUBLIN · HYBRID · FULL-TIME</small></span><span class="arr">→</span></a>
+      <a class="job rv" href="#careers"><span><b>Employee Benefits Account Manager</b><small>DUBLIN · HYBRID · FULL-TIME</small></span><span class="arr">→</span></a>
+      <a class="job rv" href="#careers"><span><b>Claims Assessor — Group Life</b><small>DUBLIN · HYBRID · FULL-TIME</small></span><span class="arr">→</span></a>
+      <a class="job rv" href="#careers"><span><b>Marketing Executive — Ireland</b><small>DUBLIN · HYBRID · FULL-TIME</small></span><span class="arr">→</span></a>
+      <div style="margin-top:20px" class="hero-ctas">
+        <a class="btn btn-primary" href="mailto:ebireland@metlife.com">✉ Send us your CV</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#home">Met<span style="color:#5BC2F0">Life</span></a>
+    <p>MetLife Europe DAC is a private company limited by shares, registered in Ireland under company number 415123. Registered office at 20 on Hatch, Lower Hatch Street, Dublin 2, Ireland. Products and services are offered by MetLife Europe DAC which is an affiliate of MetLife, Inc. and operates under the "MetLife" brand. MetLife Europe DAC, trading as MetLife, is regulated by the Central Bank of Ireland.</p>
+    <div class="flinks">
+      <a href="#contact">Contact us</a><a href="#claims">Claims</a><a href="#commitment">Our commitment</a><a href="#careers">Careers</a><a href="#home">Privacy policy</a><a href="#home">Legal notices</a>
+    </div>
+    <p class="reg">© 2026 MetLife. MetLife and design is a service mark of Metropolitan Life Insurance Company and its affiliates. This page is a design concept mock-up and is not affiliated with or produced by MetLife.</p>
+  </div>
+</footer>
+
+<div class="sticky-cta" id="stickyCta">
+  <div class="who">
+    <b id="ctaTitle">Get a Group Life quote</b>
+    <small id="ctaSub">● TEAM ONLINE · TYPICAL REPLY 1 DAY</small>
+  </div>
+  <a class="btn btn-primary" id="ctaBtn" href="#home" onclick="setTimeout(()=>document.getElementById('quote').scrollIntoView({behavior:'smooth'}),80)">Start</a>
+</div>
+
+<script>
+  // ---- Router ----
+  const pages=['home','contact','claims','commitment','careers'];
+  const ctaConfig={
+    home:{t:'Get a Group Life quote',s:'● TEAM ONLINE · TYPICAL REPLY 1 DAY',b:'Start',href:'#home',scroll:'quote'},
+    contact:{t:'Prefer to just email?',s:'● EBIRELAND@METLIFE.COM',b:'Email us',href:'mailto:ebireland@metlife.com'},
+    claims:{t:'Notify a claim',s:'● ACKNOWLEDGED IN 1 WORKING DAY',b:'Email claims',href:'mailto:ebclaimsireland@metlife.com'},
+    commitment:{t:'Ready to work together?',s:'● QUOTES IN AS LITTLE AS 1 DAY',b:'Get a quote',href:'#home',scroll:'quote'},
+    careers:{t:'Want in?',s:'● 4 OPEN ROLES IN DUBLIN',b:'Send CV',href:'mailto:ebireland@metlife.com'}
+  };
+  function route(){
+    let h=(location.hash||'#home').replace('#','');
+    if(!pages.includes(h))h='home';
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+h));
+    document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===h));
+    const c=ctaConfig[h],btn=document.getElementById('ctaBtn');
+    document.getElementById('ctaTitle').textContent=c.t;
+    document.getElementById('ctaSub').textContent=c.s;
+    btn.textContent=c.b;btn.setAttribute('href',c.href);
+    btn.onclick=c.scroll?()=>setTimeout(()=>document.getElementById(c.scroll).scrollIntoView({behavior:'smooth'}),80):null;
+    document.getElementById('stickyCta').style.display='flex';
+    window.scrollTo(0,0);
+    revealInit();
+  }
+  window.addEventListener('hashchange',route);
+
+  // ---- Menu ----
+  const menuBtn=document.getElementById('menuBtn'),drawer=document.getElementById('drawer');
+  menuBtn.addEventListener('click',()=>{
+    const open=drawer.classList.toggle('open');
+    menuBtn.classList.toggle('open',open);
+    menuBtn.setAttribute('aria-expanded',open);
+  });
+  drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+    drawer.classList.remove('open');menuBtn.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');
+  }));
+
+  // ---- Quote starter ----
+  const chips=document.querySelectorAll('.chip'),taNum=document.getElementById('taNum'),taNote=document.getElementById('taNote');
+  chips.forEach(c=>c.addEventListener('click',()=>{
+    chips.forEach(x=>x.classList.remove('on'));c.classList.add('on');
+    const d=c.dataset.days;
+    taNum.innerHTML='~'+d+' <small>working day'+(d>1?'s':'')+'</small>';
+    taNote.textContent=c.dataset.note;
+  }));
+
+  // ---- Accordions (per group) ----
+  document.querySelectorAll('.steps').forEach(group=>{
+    group.querySelectorAll('.step-head').forEach(h=>h.addEventListener('click',()=>{
+      const s=h.parentElement,open=s.classList.contains('open');
+      group.querySelectorAll('.step').forEach(x=>{x.classList.remove('open');x.querySelector('.step-head').setAttribute('aria-expanded','false')});
+      if(!open){s.classList.add('open');h.setAttribute('aria-expanded','true')}
+    }));
+  });
+
+  // ---- Segmented controls ----
+  document.querySelectorAll('.seg').forEach(seg=>{
+    seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+      seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    }));
+  });
+
+  // ---- Form ----
+  function goStep(n){
+    document.querySelectorAll('.fstep').forEach(s=>s.classList.toggle('on',+s.dataset.step===n));
+    document.querySelectorAll('.progress i').forEach((p,i)=>p.classList.toggle('on',i<n));
+    document.getElementById('quote').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function submitForm(){goStep(4)}
+
+  // ---- Reveal ----
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  function revealInit(){
+    document.querySelectorAll('.page.on .rv:not(.in)').forEach(el=>io.observe(el));
+  }
+
+  // ---- Office hours (Europe/Dublin) ----
+  function dublinStatus(){
+    const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Dublin'}));
+    const day=now.getDay(),mins=now.getHours()*60+now.getMinutes();
+    const open=day>=1&&day<=5&&mins>=540&&mins<1050; // 9:00–17:30 Mon–Fri
+    let next;
+    if(open){next=null}
+    else if(day>=1&&day<=5&&mins<540){next='today at 9:00'}
+    else if(day===5&&mins>=1050||day===6){next='Monday at 9:00'}
+    else if(day===0){next='tomorrow at 9:00'}
+    else{next='tomorrow at 9:00'}
+    return{open,next};
+  }
+
+  // ---- Ticker ----
+  const tickerItems=[
+    {cls:'',html:'<b>🏆 Great Place to Work</b> — Ireland 2026'},
+    {cls:'',html:'<b>Now writing Group Life</b> in the Irish market'},
+    {cls:'',html:'Trusted by <b>94 of the top 100</b> Fortune 500® companies'},
+    {cls:'',html:'<b>MetLife 360Health &amp; 360Future</b> included with every policy'},
+    {cls:'',html:'MetLife Europe — <b>headquartered in Dublin</b>, regulated by the Central Bank of Ireland'},
+    {cls:'',html:'<b>150+ years</b> of keeping promises worldwide'}
+  ];
+  function buildTicker(weatherHtml){
+    const st=dublinStatus();
+    const status=st.open
+      ?{cls:'live',html:'<b>Dublin team online now</b> — replies today'}
+      :{cls:'away',html:'<b>Office opens '+st.next+'</b> — email anytime'};
+    const items=[status,...(weatherHtml?[{cls:'',html:weatherHtml}]:[]),...tickerItems];
+    const half=items.map(i=>'<span class="ticker-item '+i.cls+'"><span class="dot"></span>'+i.html+'</span>').join('');
+    document.getElementById('tickerTrack').innerHTML=half+half; // duplicate for seamless loop
+  }
+  buildTicker(null);
+  // Live Dublin weather via Open-Meteo (no key). Graceful if offline/blocked.
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=53.3498&longitude=-6.2603&current=temperature_2m,weather_code')
+    .then(r=>r.json())
+    .then(d=>{
+      const t=Math.round(d.current.temperature_2m),c=d.current.weather_code;
+      const icon=c===0?'☀️':c<=3?'⛅':c<=48?'🌫️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌧️':'⛈️';
+      buildTicker(icon+' <b>Dublin '+t+'°C</b> right now');
+    })
+    .catch(()=>{});
+  setInterval(()=>buildTicker(window.__wx||null),60000);
+
+  route();
+</script>
+</body>
+</html>
